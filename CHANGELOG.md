@@ -20,11 +20,46 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (`gh-pages` branch, root path `/`) and the diagnostic flow when the live
   site looks stale, after the silent-deploy trap surfaced during #53 (#55).
 
+### Added
+
+- `b` key and `:watchlist` / `:wl` command bring the watchlist panel back
+  after a ticker is loaded, with fresh quotes and the list focused (#66).
+
 ### Fixed
 
 - `time_to_next_state()` on Friday at or after 8:00 PM ET now counts down to
   Monday 4:00 AM pre-market instead of Saturday 4:00 AM, when the market is
   still closed (#58).
+- Deleting a watchlist that sits before the active one in the Watchlist
+  Manager no longer switches the active watchlist to the list after it. The
+  same list stays active and the correct `active_index` is saved (#57).
+- Calculated Greeks (`yahoo.greeks.enabled: true`) used the wrong dividend
+  yield. Yahoo reports `dividendYield` as a percent (`0.42` = 0.42%), but it
+  went into Black-Scholes/CRR as a 42% continuous yield, skewing call deltas,
+  rho and model prices. The Yahoo provider now converts it to a decimal
+  fraction, which is what `Quote.dividend_yield` holds everywhere. On Tradier,
+  the yield was read before fundamentals were fetched, so Greeks always used
+  `q=0`; the fundamentals yield is now used. The fundamentals bar still shows
+  `Div: 0.42%` (#63).
+- Manual refresh (`r` / `Ctrl+R`) no longer jumps back to the first expiry
+  tab. It refreshes the quote and reloads the chain for the expiry you had
+  selected, matching auto-refresh. If that expiry is no longer listed, it
+  falls back to the first one (#61).
+- `tenortui --provider tradier` with no `tradier.api_key` in config crashed
+  with an uncaught `KeyError: 'api_key'` traceback. The `--provider` override
+  now runs the same required-field check as the config file, so it prints
+  `Configuration error: Provider 'tradier' requires 'api_key' ...` and exits
+  with code 1 (#59).
+- Watchlist quote refreshes (every auto-refresh cycle) no longer move focus
+  to the hidden watchlist list, and `d` no longer deletes a watchlist entry
+  while the panel is hidden. `b` focuses the list right away, so a refresh
+  or a ticker load still running when it is pressed no longer leaves focus
+  on the hidden chain (#66).
+- A malformed delta filter in the command palette (e.g.
+  `:filter delta 1.2.3 0.5`) crashed the app with a `ValueError`. The delta
+  parser now accepts only real numbers, and an unrecognised or malformed
+  filter shows an "Unknown filter" warning instead of being silently ignored
+  and refetching the chain (#60).
 - Pressing `d` in the watchlist panel could delete a different item from the
   highlighted one (and save that deletion) whenever the display order differed
   from insertion order, i.e. when items were grouped by symbol or re-sorted
