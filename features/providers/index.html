@@ -960,6 +960,10 @@ tenortui<span class="w"> </span>--provider<span class="w"> </span>yahoo
 <p>A deterministic provider used for screenshots and demos. Returns frozen data
 for AAPL and a placeholder for other symbols. Useful when you want a
 reproducible UI state without making network calls.</p>
+<p>Fixture mode is offline and ephemeral: it never calls Yahoo (fundamentals and
+watchlist prices come from the fixture data), and it neither reads nor writes
+<code>~/.config/tenor/watchlists.json</code>. It starts with an empty "Default"
+watchlist, and any watchlist edits last only for that session.</p>
 <div class="highlight"><pre><span></span><code>tenortui<span class="w"> </span>--provider<span class="w"> </span>fixture
 </code></pre></div>
 <h2 id="adding-a-new-provider">Adding a new provider</h2>
