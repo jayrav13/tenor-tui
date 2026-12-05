@@ -111,7 +111,7 @@ class TenorTUI(App):
         )
         if has_items:
             chain_table.display = False
-            self._fetch_watchlist_quotes()
+            self._fetch_watchlist_quotes(focus=True)
         else:
             watchlist_panel.display = False
         self._update_market_display()
@@ -142,14 +142,32 @@ class TenorTUI(App):
     ) -> None:
         self._watchlist_data.active_index = event.index
         save_watchlists(self._watchlist_data)
-        self._fetch_watchlist_quotes()
+        self._fetch_watchlist_quotes(focus=True)
+
+    def action_show_watchlist(self) -> None:
+        """Bring the watchlist panel back in place of the chain."""
+        panel = self.query_one(WatchlistPanel)
+        panel.display = True
+        self.query_one(ChainTable).display = False
+        # The panel shares self._watchlist_data, so only the list needs a
+        # rebuild (items may have changed); tabs only change via the manager,
+        # which already calls set_watchlists.
+        panel._rebuild_list()
+        # Focus now: a later refresh in the same worker group could cancel a
+        # focus=True fetch and leave focus on the hidden chain.
+        from textual.widgets import ListView
+
+        panel.query_one(ListView).focus()
+        self._fetch_watchlist_quotes(focus=True)
 
     def action_focus_search(self) -> None:
         self.query_one(TickerBar).focus_input()
 
     def action_refresh(self) -> None:
         if self._current_symbol:
-            self._load_ticker(self._current_symbol)
+            self._load_ticker(
+                self._current_symbol, keep_expiration=self._current_expiration
+            )
 
     def action_help(self) -> None:
         self.push_screen(HelpOverlay())
@@ -330,6 +348,9 @@ class TenorTUI(App):
         elif key == "d":
             self._action_remove_from_watchlist()
             event.prevent_default()
+        elif key == "b":
+            self.action_show_watchlist()
+            event.prevent_default()
         elif key == "S":
             panel = self.query_one(WatchlistPanel)
             panel.cycle_sort()
@@ -419,13 +440,13 @@ class TenorTUI(App):
                 self.query_one(WatchlistPanel).set_watchlists(self._watchlist_data)
             except Exception:
                 pass
-            self._fetch_watchlist_quotes()
+            self._fetch_watchlist_quotes(focus=True)
 
     def _action_remove_from_watchlist(self) -> None:
         from textual.widgets import ListView
 
         panel = self.query_one(WatchlistPanel)
-        if not isinstance(self.focused, ListView):
+        if not panel.display or not isinstance(self.focused, ListView):
             return
         # Check if the focused ListView belongs to the WatchlistPanel
         if self.focused not in panel.query(ListView):
@@ -458,6 +479,8 @@ class TenorTUI(App):
             self.action_help()
         elif cmd == "settings":
             self.action_open_settings()
+        elif cmd in ("watchlist", "wl"):
+            self.action_show_watchlist()
         elif cmd.startswith("filter ") or cmd.startswith("f "):
             parts = cmd.split(None, 1)
             if len(parts) == 2:
@@ -469,8 +492,10 @@ class TenorTUI(App):
                     chain_table.clear_filters()
                 else:
                     result = parse_filter_command(filter_cmd)
-                    if result is not None:
-                        chain_table.set_filters(result)
+                    if result is None:
+                        self.notify(f"Unknown filter: {filter_cmd}", severity="warning")
+                        return
+                    chain_table.set_filters(result)
                 if self._current_symbol and self._current_expiration:
                     self._load_chain(self._current_symbol, self._current_expiration)
         elif cmd.startswith("search ") or cmd.startswith("s "):
@@ -481,7 +506,7 @@ class TenorTUI(App):
                 self._load_ticker(symbol)
 
     @work(exclusive=True, group="watchlist-quotes")
-    async def _fetch_watchlist_quotes(self) -> None:
+    async def _fetch_watchlist_quotes(self, focus: bool = False) -> None:
         wl = self._watchlist_data.watchlists[self._watchlist_data.active_index]
         panel = self.query_one(WatchlistPanel)
 
@@ -514,7 +539,10 @@ class TenorTUI(App):
                     continue
             panel.update_contract_quotes(all_contracts)
 
-        # Focus the ListView
+        # Focus the ListView only on explicit requests while the panel is shown,
+        # never on background refreshes (they would steal focus from the chain).
+        if not (focus and panel.display):
+            return
         from textual.widgets import ListView
 
         try:
@@ -523,7 +551,9 @@ class TenorTUI(App):
             pass
 
     @work(exclusive=True, group="ticker")
-    async def _load_ticker(self, symbol: str) -> None:
+    async def _load_ticker(
+        self, symbol: str, keep_expiration: str | None = None
+    ) -> None:
         ticker_bar = self.query_one(TickerBar)
         expiry_selector = self.query_one(ExpirySelector)
         chain_table = self.query_one(ChainTable)
@@ -566,12 +596,17 @@ class TenorTUI(App):
             expirations = await asyncio.to_thread(
                 self._provider.get_expirations, symbol
             )
-            await expiry_selector.set_expirations(expirations)
+            target = (
+                keep_expiration
+                if keep_expiration in expirations
+                else (expirations[0] if expirations else None)
+            )
+            await expiry_selector.set_expirations(expirations, active=target)
 
-            if expirations:
-                self._current_expiration = expirations[0]
+            if target:
+                self._current_expiration = target
                 chain = await asyncio.to_thread(
-                    self._provider.get_chain, symbol, expirations[0]
+                    self._provider.get_chain, symbol, target
                 )
                 if self._greeks_config.enabled and not any(
                     c.has_greeks for c in chain.calls + chain.puts
@@ -582,7 +617,7 @@ class TenorTUI(App):
                         calculate_chain_greeks,
                         chain=chain,
                         spot=self._current_price,
-                        expiration=expirations[0],
+                        expiration=target,
                         risk_free_rate=self._risk_free_rate,
                         dividend_yield=self._current_dividend_yield,
                     )
@@ -600,7 +635,9 @@ class TenorTUI(App):
         chain_table.loading = False
         self._loading_ticker = False
         self.query_one(StatusBar).update_refresh_time()
-        self._focus_first_table()
+        # The user may have switched back to the watchlist mid-load (b).
+        if chain_table.display:
+            self._focus_first_table()
         if self._auto_refresh_enabled:
             self._start_auto_refresh()
 

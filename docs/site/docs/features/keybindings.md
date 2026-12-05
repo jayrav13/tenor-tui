@@ -11,7 +11,7 @@ that modal is open.
 | <kbd>Enter</kbd> | Submit (in search bar) |
 | <kbd>Esc</kbd> | Close modal / unfocus |
 | <kbd>q</kbd> | Quit |
-| <kbd>Ctrl+R</kbd> | Refresh current chain |
+| <kbd>r</kbd> or <kbd>Ctrl+R</kbd> | Refresh the quote and current chain (keeps the selected expiry) |
 | <kbd>Ctrl+P</kbd> | Pause / resume auto-refresh |
 | <kbd>?</kbd> | Open help overlay |
 | <kbd>:</kbd> | Open command palette |
@@ -31,6 +31,7 @@ that modal is open.
 |---|---|
 | <kbd>w</kbd> | Add current symbol to a watchlist (opens picker) |
 | <kbd>W</kbd> | Open the watchlist manager (create / rename / delete lists) |
+| <kbd>b</kbd> | Back to the watchlist panel (also `:watchlist` / `:wl`) |
 | <kbd>d</kbd> | Delete focused symbol from its list |
 | <kbd>S</kbd> | Sort focused list (cycles symbol / price / change / volume) |
 
