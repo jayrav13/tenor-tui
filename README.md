@@ -21,7 +21,7 @@ pipx install tenor-tui     # recommended
 pip install tenor-tui      # alternative
 ```
 
-Then run `tenortui`.
+Then run `tenortui` (`tenortui --version` shows the installed version).
 
 Requires Python 3.11+. See [Installation](https://jayravaliya.com/tenor-tui/installation/)
 for from-source setup and provider configuration.

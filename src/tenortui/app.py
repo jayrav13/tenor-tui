@@ -7,6 +7,7 @@ from textual.app import App, ComposeResult
 from textual.binding import Binding
 from textual.containers import Vertical
 
+from tenortui import __version__
 from tenortui.config import (
     AppConfig,
     GreeksConfig,
@@ -706,7 +707,12 @@ def _parse_args() -> argparse.Namespace:
         "--provider",
         choices=list(PROVIDERS.keys()),
         default=None,
-        help="Data provider to use (overrides ~/.tenorrc)",
+        help="Data provider to use (overrides the provider in ~/.config/tenor/config.yaml)",
+    )
+    parser.add_argument(
+        "--version",
+        action="version",
+        version=f"%(prog)s {__version__}",
     )
     parser.add_argument(
         "--config-help",

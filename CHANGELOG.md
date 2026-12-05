@@ -27,6 +27,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Python 3.14 and 3.15 are now supported and tested in CI (#88).
 
+- `tenortui --version` prints the installed version (#89).
+
 ### Changed
 
 - Dependencies refreshed to their latest compatible releases, including
@@ -37,6 +39,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   current major versions, and Dependabot keeps pip and Actions current (#88).
 
 ### Fixed
+
+- `tenortui.__version__` was a hardcoded `"0.1.0"` that never moved with
+  releases; it now reads the installed package version (#89).
+
+- `--provider` help said it overrides `~/.tenorrc`; it now names the primary
+  config file, `~/.config/tenor/config.yaml` (#89).
 
 - `--provider fixture` (used by `make snapshots` and the VHS tapes) is now
   truly offline and isolated: it no longer fetches Yahoo fundamentals or

@@ -17,6 +17,12 @@ Then run:
 tenortui
 ```
 
+To check which version you have installed (useful when reporting an issue):
+
+```bash
+tenortui --version
+```
+
 ## Alternative: pip
 
 ```bash
