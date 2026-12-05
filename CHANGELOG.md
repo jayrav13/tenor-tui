@@ -27,6 +27,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Manual refresh (`r` / `Ctrl+R`) no longer jumps back to the first expiry
+  tab. It refreshes the quote and reloads the chain for the expiry you had
+  selected, matching auto-refresh. If that expiry is no longer listed, it
+  falls back to the first one (#61).
 - `tenortui --provider tradier` with no `tradier.api_key` in config crashed
   with an uncaught `KeyError: 'api_key'` traceback. The `--provider` override
   now runs the same required-field check as the config file, so it prints
