@@ -27,6 +27,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `time_to_next_state()` on Friday at or after 8:00 PM ET now counts down to
+  Monday 4:00 AM pre-market instead of Saturday 4:00 AM, when the market is
+  still closed (#58).
 - Deleting a watchlist that sits before the active one in the Watchlist
   Manager no longer switches the active watchlist to the list after it. The
   same list stays active and the correct `active_index` is saved (#57).
