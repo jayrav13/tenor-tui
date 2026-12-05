@@ -5,12 +5,12 @@ import pytest
 
 from tenortui.app import TenorTUI
 from tenortui.watchlists import (
-    WatchlistData,
     Watchlist,
+    WatchlistData,
     WatchlistItem,
     load_watchlists,
-    save_watchlists,
     migrate_from_history,
+    save_watchlists,
 )
 from tenortui.widgets.watchlist_panel import WatchlistPanel
 from tenortui.widgets.watchlist_picker import WatchlistPicker

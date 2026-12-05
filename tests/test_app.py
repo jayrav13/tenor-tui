@@ -1,9 +1,9 @@
 import pytest
 
 from tenortui.app import TenorTUI
-from tenortui.watchlists import WatchlistData, Watchlist, WatchlistItem
-from tenortui.widgets.watchlist_panel import WatchlistPanel
+from tenortui.watchlists import Watchlist, WatchlistData, WatchlistItem
 from tenortui.widgets.chain_table import ChainTable
+from tenortui.widgets.watchlist_panel import WatchlistPanel
 
 
 @pytest.fixture

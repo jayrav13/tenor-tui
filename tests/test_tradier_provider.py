@@ -1,13 +1,13 @@
 import json
 from pathlib import Path
-from unittest.mock import patch, MagicMock
+from unittest.mock import MagicMock, patch
 
-import requests as req
 import pytest
+import requests as req
 
-from tenortui.providers.tradier import TradierProvider
 from tenortui.exceptions import SymbolNotFoundError
-from tenortui.models import Quote, OptionsChain
+from tenortui.models import OptionsChain, Quote
+from tenortui.providers.tradier import TradierProvider
 
 FIXTURES = Path(__file__).parent / "fixtures"
 

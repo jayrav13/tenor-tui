@@ -1,14 +1,13 @@
 # tests/test_watchlist_panel.py
-import pytest
 from datetime import date, timedelta
 
+import pytest
 from textual.app import App, ComposeResult
 from textual.widgets import Button, Label, ListView, Static
 
 from tenortui.models import OptionContract, Quote
-from tenortui.watchlists import WatchlistData, Watchlist, WatchlistItem
+from tenortui.watchlists import Watchlist, WatchlistData, WatchlistItem
 from tenortui.widgets.watchlist_panel import WatchlistPanel
-
 
 # --- Helpers ---
 

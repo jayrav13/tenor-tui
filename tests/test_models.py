@@ -1,4 +1,4 @@
-from tenortui.models import Quote, OptionContract, OptionsChain
+from tenortui.models import OptionContract, OptionsChain, Quote
 
 
 class TestQuote:

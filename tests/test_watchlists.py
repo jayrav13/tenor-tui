@@ -1,17 +1,17 @@
 import json
 
 from tenortui.watchlists import (
-    WatchlistItem,
     Watchlist,
     WatchlistData,
-    load_watchlists,
-    save_watchlists,
+    WatchlistItem,
     add_item,
-    remove_item,
     create_watchlist,
-    rename_watchlist,
     delete_watchlist,
+    load_watchlists,
     migrate_from_history,
+    remove_item,
+    rename_watchlist,
+    save_watchlists,
 )
 
 

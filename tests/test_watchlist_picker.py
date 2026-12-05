@@ -3,9 +3,8 @@ import pytest
 from textual.app import App, ComposeResult
 from textual.widgets import Input, Label, ListView
 
-from tenortui.watchlists import WatchlistData, Watchlist, WatchlistItem
-from tenortui.widgets.watchlist_picker import WatchlistPicker, WatchlistManager
-
+from tenortui.watchlists import Watchlist, WatchlistData, WatchlistItem
+from tenortui.widgets.watchlist_picker import WatchlistManager, WatchlistPicker
 
 # --- Init tests (existing) ---
 

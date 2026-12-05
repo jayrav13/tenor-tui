@@ -3,7 +3,6 @@ from contextlib import redirect_stdout
 
 from tenortui.config import CONFIG_OPTIONS, print_config_help
 
-
 EXPECTED_KEYS = [
     "default",
     "yahoo.greeks.enabled",
@@ -96,8 +95,9 @@ class TestPrintConfigHelp:
 
 class TestConfigHelpArgparse:
     def test_config_help_flag_recognized(self):
-        from tenortui.app import _parse_args
         import sys
+
+        from tenortui.app import _parse_args
 
         original = sys.argv
         sys.argv = ["tenortui", "--config-help"]
@@ -108,8 +108,9 @@ class TestConfigHelpArgparse:
             sys.argv = original
 
     def test_default_config_help_is_false(self):
-        from tenortui.app import _parse_args
         import sys
+
+        from tenortui.app import _parse_args
 
         original = sys.argv
         sys.argv = ["tenortui"]

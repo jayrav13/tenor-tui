@@ -6,12 +6,12 @@ import pytest
 from tenortui.app import TenorTUI
 from tenortui.exceptions import ProviderError, SymbolNotFoundError
 from tenortui.models import OptionsChain
-from tenortui.watchlists import WatchlistData, Watchlist, WatchlistItem
+from tenortui.watchlists import Watchlist, WatchlistData, WatchlistItem
 from tenortui.widgets.chain_table import ChainTable
 from tenortui.widgets.expiry_selector import ExpirySelector
-from tenortui.widgets.watchlist_panel import WatchlistPanel
 from tenortui.widgets.status_bar import StatusBar
 from tenortui.widgets.ticker_bar import TickerBar
+from tenortui.widgets.watchlist_panel import WatchlistPanel
 
 
 class ErrorProvider:

@@ -4,9 +4,8 @@ import pytest
 from textual.app import App
 
 from tenortui.app import TenorTUI
-from tenortui.watchlists import WatchlistData, Watchlist
+from tenortui.watchlists import Watchlist, WatchlistData
 from tenortui.widgets.status_bar import StatusBar
-
 
 # --- Status Bar Market State ---
 

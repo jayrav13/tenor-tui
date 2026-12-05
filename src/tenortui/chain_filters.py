@@ -4,12 +4,11 @@ of options chain data in ChainTable."""
 from __future__ import annotations
 
 import re
+from collections.abc import Sequence
 from dataclasses import dataclass
 from statistics import median
-from typing import Sequence
 
 from tenortui.models import OptionContract
-
 
 # ---------------------------------------------------------------------------
 # ChainFilters dataclass

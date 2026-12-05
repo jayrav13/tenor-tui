@@ -1,5 +1,6 @@
 import json
-from tenortui.history import load_history, save_history, add_to_history
+
+from tenortui.history import add_to_history, load_history, save_history
 
 MAX_HISTORY = 10
 

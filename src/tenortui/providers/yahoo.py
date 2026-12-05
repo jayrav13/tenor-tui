@@ -35,7 +35,7 @@ def _format_earnings_date(timestamp) -> str | None:
     if timestamp is None:
         return None
     try:
-        dt = datetime.datetime.fromtimestamp(int(timestamp), tz=datetime.timezone.utc)
+        dt = datetime.datetime.fromtimestamp(int(timestamp), tz=datetime.UTC)
         return dt.strftime("%b %d")
     except (ValueError, TypeError, OSError):
         return None

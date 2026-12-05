@@ -3,8 +3,8 @@
 import pytest
 
 from tenortui.chain_filters import (
-    ChainFilters,
     SORT_KEYS,
+    ChainFilters,
     compute_chain_median,
     delta_color,
     filter_contracts,
@@ -15,7 +15,6 @@ from tenortui.chain_filters import (
     sort_contracts,
 )
 from tenortui.models import OptionContract
-
 
 # ---------------------------------------------------------------------------
 # Helper

@@ -1,14 +1,13 @@
 """Tests to improve provider coverage — error paths, edge cases."""
 
-from unittest.mock import patch, MagicMock
+from unittest.mock import MagicMock, patch
 
 import pytest
 import requests as req
 
 from tenortui.exceptions import ProviderError
-from tenortui.providers.yahoo import YahooProvider, batch_quotes
 from tenortui.providers.tradier import TradierProvider
-
+from tenortui.providers.yahoo import YahooProvider, batch_quotes
 
 # --- Yahoo provider error paths ---
 

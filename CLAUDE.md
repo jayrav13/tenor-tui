@@ -133,7 +133,7 @@ git push --no-verify
 
 ## Architecture
 
-TenorTUI is a Textual-based terminal app for browsing stock options chains. Python 3.11+, built with hatchling.
+TenorTUI is a Textual-based terminal app for browsing stock options chains. Python 3.11+, packaged with Poetry (poetry-core build backend).
 
 ### Provider pattern
 

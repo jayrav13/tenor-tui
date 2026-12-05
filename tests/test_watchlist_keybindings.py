@@ -4,9 +4,9 @@
 import pytest
 
 from tenortui.app import TenorTUI
-from tenortui.watchlists import WatchlistData, Watchlist, WatchlistItem
+from tenortui.watchlists import Watchlist, WatchlistData, WatchlistItem
 from tenortui.widgets.watchlist_panel import WatchlistPanel
-from tenortui.widgets.watchlist_picker import WatchlistPicker, WatchlistManager
+from tenortui.widgets.watchlist_picker import WatchlistManager, WatchlistPicker
 
 
 def _make_app(fake_provider, monkeypatch, watchlist_data=None):

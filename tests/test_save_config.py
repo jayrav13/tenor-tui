@@ -1,6 +1,6 @@
 import yaml
 
-from tenortui.config import save_config, load_config
+from tenortui.config import load_config, save_config
 
 
 class TestSaveConfig:

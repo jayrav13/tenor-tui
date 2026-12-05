@@ -1,14 +1,14 @@
 import json
-from pathlib import Path
 from collections import namedtuple
-from unittest.mock import patch, MagicMock
+from pathlib import Path
+from unittest.mock import MagicMock, patch
 
 import pandas as pd
 import pytest
 
-from tenortui.providers.yahoo import YahooProvider, fetch_fundamentals
 from tenortui.exceptions import SymbolNotFoundError
-from tenortui.models import Quote, OptionsChain
+from tenortui.models import OptionsChain, Quote
+from tenortui.providers.yahoo import YahooProvider, fetch_fundamentals
 
 FIXTURES = Path(__file__).parent / "fixtures"
 

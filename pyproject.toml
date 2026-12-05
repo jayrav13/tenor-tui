@@ -20,6 +20,8 @@ classifiers = [
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
     "Topic :: Office/Business :: Financial :: Investment",
 ]
 packages = [{include = "tenortui", from = "src"}]
@@ -58,3 +60,24 @@ build-backend = "poetry.core.masonry.api"
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]
+
+[tool.coverage.run]
+source = ["tenortui"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+# Floor at today's level; the #81 campaign ratchets it up.
+fail_under = 90
+exclude_also = [
+    "if TYPE_CHECKING:",
+    "if __name__ == .__main__.:",
+    "raise NotImplementedError",
+]
+
+[tool.ruff.lint]
+# Pin the rule set explicitly so a ruff upgrade can't silently change what CI
+# enforces (0.17 widened the defaults). The pyflakes/pycodestyle core that ruff
+# used to default to, plus import sorting and pyupgrade, both auto-fixable.
+select = ["E4", "E7", "E9", "F", "I", "UP"]
