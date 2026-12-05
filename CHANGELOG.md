@@ -27,6 +27,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Deleting a watchlist that sits before the active one in the Watchlist
+  Manager no longer switches the active watchlist to the list after it. The
+  same list stays active and the correct `active_index` is saved (#57).
 - Calculated Greeks (`yahoo.greeks.enabled: true`) used the wrong dividend
   yield. Yahoo reports `dividendYield` as a percent (`0.42` = 0.42%), but it
   went into Black-Scholes/CRR as a 42% continuous yield, skewing call deltas,
