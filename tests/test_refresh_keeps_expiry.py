@@ -5,7 +5,7 @@ from textual.widgets import TabbedContent
 
 from tenortui.app import TenorTUI
 from tenortui.models import OptionsChain
-from tenortui.watchlists import WatchlistData, Watchlist
+from tenortui.watchlists import Watchlist, WatchlistData
 from tenortui.widgets.expiry_selector import ExpirySelector
 
 

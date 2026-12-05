@@ -1,10 +1,10 @@
 import json
 import os
-from dataclasses import dataclass, field, asdict
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Literal
 
-from tenortui.history import load_history, DEFAULT_HISTORY_PATH
+from tenortui.history import DEFAULT_HISTORY_PATH, load_history
 
 DEFAULT_WATCHLISTS_PATH = Path.home() / ".config" / "tenor" / "watchlists.json"
 

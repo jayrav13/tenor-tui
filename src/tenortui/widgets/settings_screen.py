@@ -6,9 +6,9 @@ from textual.widget import Widget
 from textual.widgets import Input, Static
 
 from tenortui.config import (
-    AppConfig,
     CONFIG_OPTIONS,
     KNOWN_PROVIDERS,
+    AppConfig,
     GreeksConfig,
     RefreshConfig,
     SpreadThresholds,

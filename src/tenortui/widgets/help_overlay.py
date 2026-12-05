@@ -4,7 +4,6 @@ from textual.containers import VerticalScroll
 from textual.screen import ModalScreen
 from textual.widgets import Static
 
-
 KEYBINDINGS = [
     (
         "Navigation",

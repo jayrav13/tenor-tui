@@ -7,7 +7,6 @@ from dataclasses import replace
 
 from tenortui.models import OptionContract, OptionsChain, Quote
 
-
 _AAPL_QUOTE = Quote(
     symbol="AAPL",
     name="Apple Inc.",

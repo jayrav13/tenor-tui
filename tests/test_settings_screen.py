@@ -3,8 +3,8 @@ from textual.app import App, ComposeResult
 from textual.widgets import Input, Static
 
 from tenortui.app import TenorTUI
-from tenortui.watchlists import WatchlistData, Watchlist
 from tenortui.config import AppConfig
+from tenortui.watchlists import Watchlist, WatchlistData
 from tenortui.widgets.settings_screen import SettingsScreen
 
 

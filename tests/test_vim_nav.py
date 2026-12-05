@@ -4,7 +4,7 @@ import pytest
 from textual.app import App, ComposeResult
 
 from tenortui.app import TenorTUI
-from tenortui.watchlists import WatchlistData, Watchlist
+from tenortui.watchlists import Watchlist, WatchlistData
 from tenortui.widgets.command_palette import CommandPalette
 from tenortui.widgets.help_overlay import HelpOverlay
 from tenortui.widgets.status_bar import StatusBar

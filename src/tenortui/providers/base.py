@@ -1,6 +1,6 @@
 from typing import Protocol
 
-from tenortui.models import Quote, OptionsChain
+from tenortui.models import OptionsChain, Quote
 
 
 class DataProvider(Protocol):

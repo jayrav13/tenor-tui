@@ -1,7 +1,7 @@
 import pytest
 
-from tenortui.models import Quote, OptionContract, OptionsChain
-from tenortui.watchlists import WatchlistData, Watchlist, WatchlistItem
+from tenortui.models import OptionContract, OptionsChain, Quote
+from tenortui.watchlists import Watchlist, WatchlistData, WatchlistItem
 
 
 @pytest.fixture

@@ -1,5 +1,6 @@
+from unittest.mock import MagicMock, patch
+
 import pytest
-from unittest.mock import patch, MagicMock
 
 import tenortui.risk_free_rate as rfr_module
 from tenortui.risk_free_rate import get_risk_free_rate

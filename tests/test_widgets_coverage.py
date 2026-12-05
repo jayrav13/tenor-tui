@@ -7,11 +7,10 @@ from textual.app import App, ComposeResult
 from tenortui.config import SpreadThresholds
 from tenortui.models import OptionContract, OptionsChain, Quote
 from tenortui.widgets.chain_table import ChainTable
-from tenortui.widgets.fundamentals_bar import FundamentalsBar
 from tenortui.widgets.expiry_selector import ExpirySelector
+from tenortui.widgets.fundamentals_bar import FundamentalsBar
 from tenortui.widgets.status_bar import StatusBar
 from tenortui.widgets.ticker_bar import TickerBar
-
 
 # --- Helper app for mounting widgets in isolation ---
 

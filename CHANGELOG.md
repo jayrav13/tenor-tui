@@ -25,6 +25,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `b` key and `:watchlist` / `:wl` command bring the watchlist panel back
   after a ticker is loaded, with fresh quotes and the list focused (#66).
 
+- Python 3.14 and 3.15 are now supported and tested in CI (#88).
+
+### Changed
+
+- Dependencies refreshed to their latest compatible releases, including
+  yfinance 1.8 and Textual 8.2 (#88).
+
+- Development: the ruff rule set is now pinned in `pyproject.toml`, coverage
+  is configured there with branch coverage on, GitHub Actions run on their
+  current major versions, and Dependabot keeps pip and Actions current (#88).
+
 ### Fixed
 
 - `--provider fixture` (used by `make snapshots` and the VHS tapes) is now

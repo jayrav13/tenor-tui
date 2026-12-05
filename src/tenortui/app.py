@@ -16,6 +16,10 @@ from tenortui.config import (
     print_config_help,
 )
 from tenortui.exceptions import ConfigError, ProviderError, SymbolNotFoundError
+from tenortui.market_hours import MarketState, get_market_state
+from tenortui.providers import PROVIDERS
+from tenortui.providers.yahoo import batch_quotes, fetch_fundamentals
+from tenortui.risk_free_rate import get_risk_free_rate
 from tenortui.watchlists import (
     Watchlist,
     WatchlistData,
@@ -25,20 +29,16 @@ from tenortui.watchlists import (
     remove_item,
     save_watchlists,
 )
-from tenortui.market_hours import MarketState, get_market_state
-from tenortui.providers import PROVIDERS
-from tenortui.providers.yahoo import batch_quotes, fetch_fundamentals
-from tenortui.risk_free_rate import get_risk_free_rate
 from tenortui.widgets.chain_table import ChainTable
-from tenortui.widgets.fundamentals_bar import FundamentalsBar
 from tenortui.widgets.command_palette import CommandPalette
 from tenortui.widgets.expiry_selector import ExpirySelector
+from tenortui.widgets.fundamentals_bar import FundamentalsBar
 from tenortui.widgets.help_overlay import HelpOverlay
-from tenortui.widgets.watchlist_panel import WatchlistPanel
-from tenortui.widgets.watchlist_picker import WatchlistManager, WatchlistPicker
 from tenortui.widgets.settings_screen import SettingsScreen
 from tenortui.widgets.status_bar import StatusBar
 from tenortui.widgets.ticker_bar import TickerBar
+from tenortui.widgets.watchlist_panel import WatchlistPanel
+from tenortui.widgets.watchlist_picker import WatchlistManager, WatchlistPicker
 
 
 class TenorTUI(App):
