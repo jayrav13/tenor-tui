@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Tests
+
+- `main()` (the `tenortui` entry point) is now fully covered:
+  `--config-help`, config errors, how each provider is built, and which
+  settings reach the app. Pytest's asyncio fixture loop scope is set
+  explicitly, which silences a deprecation warning on every run (#83).
+
 ### Fixed
 
 - Quitting while a ticker or chain was still loading, or while the refresh
