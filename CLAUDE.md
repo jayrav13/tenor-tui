@@ -156,7 +156,7 @@ Provider methods are synchronous — the app wraps them with `asyncio.to_thread(
 - `RecentlyViewed` — `ListView` of recently viewed tickers with live prices; posts `TickerBar.TickerSubmitted` on selection
 - `ExpirySelector` — `TabbedContent` with one tab per expiration date, posts `ExpirySelected` messages
 - `ChainTable` — two `DataTable`s (calls/puts) inside a `VerticalScroll`, with ATM divider row and auto-scroll to ATM
-- `StatusBar` — shows provider name and last refresh time
+- `StatusBar` — shows provider name, market state and last refresh time; takes an injectable `clock` (defaults to current US/Eastern time) so every market state is testable
 
 ### Data models
 

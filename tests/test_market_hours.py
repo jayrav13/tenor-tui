@@ -134,3 +134,28 @@ class TestTimeToNextState:
         """Friday after-hours still counts down to 8 PM ET."""
         dt = datetime(2026, 10, 23, 18, 0, tzinfo=ET)
         assert time_to_next_state(dt) == 120
+
+    def test_saturday_counts_down_to_monday_premarket(self):
+        """Saturday noon: 1.5 days + 4 h to Monday 4:00 AM ET."""
+        dt = datetime(2026, 10, 24, 12, 0, tzinfo=ET)
+        assert time_to_next_state(dt) == 36 * 60 + 4 * 60
+
+    def test_before_premarket_counts_down_to_4am(self):
+        dt = datetime(2026, 10, 21, 3, 30, tzinfo=ET)
+        assert time_to_next_state(dt) == 30
+
+
+class TestDefaultsToNow:
+    """With no argument, both functions read the current ET time (#84)."""
+
+    def test_get_market_state_uses_current_time(self, monkeypatch):
+        import tenortui.market_hours as mh
+
+        class FrozenDatetime(datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return datetime(2026, 10, 21, 10, 0, tzinfo=tz)
+
+        monkeypatch.setattr(mh, "datetime", FrozenDatetime)
+        assert get_market_state() is MarketState.REGULAR
+        assert time_to_next_state() == 6 * 60
