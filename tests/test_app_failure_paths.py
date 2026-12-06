@@ -100,12 +100,16 @@ async def test_watchlist_skips_contract_groups_whose_chain_fails(
         ),
     )
     provider = FlakyChainProvider(sample_quote, sample_chain)
+    received = []
+    # Patch the class before mount: mounting starts the (exclusive) watchlist
+    # worker, and calling it again would cancel that run mid-flight.
+    monkeypatch.setattr(
+        WatchlistPanel,
+        "update_contract_quotes",
+        lambda self, contracts: received.append(contracts),
+    )
     app = TenorTUI(provider=provider)
     async with app.run_test():
-        panel = app.query_one(WatchlistPanel)
-        received = []
-        monkeypatch.setattr(panel, "update_contract_quotes", received.append)
-        app._fetch_watchlist_quotes()
         await app.workers.wait_for_complete()
 
     assert ("BAD", exp) in provider.chain_requests
