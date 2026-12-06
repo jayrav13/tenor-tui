@@ -27,6 +27,14 @@ Greeks columns appear automatically when the provider supplies them. The
 default Yahoo provider does **not** include Greeks; the Tradier provider does.
 See [Providers](providers.md) for the full capability matrix.
 
+With Yahoo you can have TenorTUI compute Greeks itself by setting
+`yahoo.greeks.enabled: true` (see [Configuration](../configuration.md)). It
+uses a 200-step binomial model for American options. When that model can't
+produce valid values, it falls back to Black-Scholes. That happens when
+implied volatility is very low relative to rates, as with the near-zero IVs
+Yahoo reports for illiquid strikes. With no usable volatility or time left,
+it falls back to intrinsic value.
+
 ## Filters
 
 Press <kbd>:</kbd> to open the command palette, then type `filter <expr>`

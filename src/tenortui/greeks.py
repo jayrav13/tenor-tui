@@ -98,6 +98,24 @@ def calculate_european(
     }
 
 
+def _crr_params(T: float, r: float, sigma: float, q: float, steps: int):
+    """CRR tree parameters, rejecting trees with no valid risk-neutral measure.
+
+    When volatility is tiny relative to carry (sigma*sqrt(dt) < |r - q|*dt),
+    the up-move probability leaves (0, 1) and backward induction produces
+    nonsense (e.g. delta ~1e28). Raise so calculate_greeks falls back to
+    Black-Scholes, which has no such constraint.
+    """
+    dt = T / steps
+    u = math.exp(sigma * math.sqrt(dt))
+    d = 1.0 / u
+    disc = math.exp(-r * dt)
+    p = (math.exp((r - q) * dt) - d) / (u - d)
+    if not 0.0 < p < 1.0:
+        raise ValueError(f"CRR probability {p} outside (0, 1); tree is invalid")
+    return u, disc, p
+
+
 def _american_price(
     spot: float,
     strike: float,
@@ -109,11 +127,7 @@ def _american_price(
     steps: int,
 ) -> float:
     """Compute American option price only (no Greeks). Used for finite differences."""
-    dt = T / steps
-    u = math.exp(sigma * math.sqrt(dt))
-    d = 1.0 / u
-    disc = math.exp(-r * dt)
-    p = (math.exp((r - q) * dt) - d) / (u - d)
+    u, disc, p = _crr_params(T, r, sigma, q, steps)
 
     prices = [spot * (u ** (steps - 2 * j)) for j in range(steps + 1)]
     if is_call:
@@ -148,11 +162,7 @@ def calculate_american(
     steps: int = 200,
 ) -> dict:
     """Tier 1: CRR Binomial American engine."""
-    dt = T / steps
-    u = math.exp(sigma * math.sqrt(dt))
-    d = 1.0 / u
-    disc = math.exp(-r * dt)
-    p = (math.exp((r - q) * dt) - d) / (u - d)
+    u, disc, p = _crr_params(T, r, sigma, q, steps)
 
     is_call = option_type == "call"
 
