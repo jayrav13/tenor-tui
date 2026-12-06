@@ -60,3 +60,18 @@ def test_fixture_provider_registered():
 
     assert "fixture" in PROVIDERS
     assert PROVIDERS["fixture"] is FixtureProvider
+
+
+def test_get_expirations_other_symbol_returns_single_date():
+    assert FixtureProvider().get_expirations("msft") == ["2026-05-15"]
+
+
+def test_get_chain_other_symbol():
+    chain = FixtureProvider().get_chain("msft", "2026-05-15")
+    assert chain.symbol == "MSFT"
+    assert chain.calls and all(c.option_type == "call" for c in chain.calls)
+
+
+def test_get_chain_other_symbol_unknown_expiration_raises():
+    with pytest.raises(ValueError, match="MSFT"):
+        FixtureProvider().get_chain("MSFT", "2030-01-18")

@@ -9,6 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Tests
 
+- Tests for `app.py`'s error, fallback and dispatch paths:
+  - watchlist chain fetches that partly fail;
+  - closing settings, auto-refresh, command-palette commands and vim keys on the watchlist;
+  - contract-lookup early exits;
+  - Greeks computed on chain switch;
+  - the fixture provider's error paths.
+
+  `app.py` is at 98% branch coverage (was 83%). The overall total is 96%. The
+  refresh-countdown tick is now tested directly, so its coverage no longer
+  depends on test timing (#85).
+
 - The test suite is now hermetic. 18 tests had been making 42 real HTTP
   requests to Yahoo on every run (through `fetch_fundamentals`), so results
   depended on Yahoo being up. A guard in `conftest.py` now fails any test that
