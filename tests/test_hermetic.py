@@ -3,23 +3,28 @@
 import curl_cffi.requests
 import pytest
 import requests
-from conftest import RealNetworkCallError
 
 import tenortui.app as app_mod
 import tenortui.risk_free_rate as rfr
 
 
 def test_requests_call_fails_the_test(network_attempts):
-    with pytest.raises(RealNetworkCallError, match="example.invalid"):
+    # Match by name: importing conftest directly can yield a second copy of the
+    # module (and class) under some runners, e.g. mutmut.
+    with pytest.raises(AssertionError, match="example.invalid") as exc_info:
         requests.get("https://example.invalid/")
+    assert type(exc_info.value).__name__ == "RealNetworkCallError"
     assert network_attempts == ["GET https://example.invalid/"]
     network_attempts.clear()  # expected here; don't fail teardown
 
 
 def test_curl_cffi_call_fails_the_test(network_attempts):
     # yfinance goes through curl_cffi, which a socket-level block would miss.
-    with pytest.raises(RealNetworkCallError, match="example.invalid"):
+    # Match by name: importing conftest directly can yield a second copy of the
+    # module (and class) under some runners, e.g. mutmut.
+    with pytest.raises(AssertionError, match="example.invalid") as exc_info:
         curl_cffi.requests.Session().get("https://example.invalid/")
+    assert type(exc_info.value).__name__ == "RealNetworkCallError"
     assert network_attempts == ["GET https://example.invalid/"]
     network_attempts.clear()
 

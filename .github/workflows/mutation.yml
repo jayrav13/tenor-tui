@@ -1,0 +1,46 @@
+name: Mutation testing
+
+# Non-blocking (#96): runs weekly and on demand, never on pull requests, and
+# never gates a merge. It reports the mutation score to the job summary; see
+# docs/testing/mutation-baseline.md for the baseline and how to read it.
+on:
+  schedule:
+    - cron: "0 9 * * 1"  # Mondays 09:00 UTC
+  workflow_dispatch:
+
+jobs:
+  mutmut:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Install Poetry
+        uses: snok/install-poetry@v1
+        with:
+          virtualenvs-in-project: true
+
+      - name: Load cached venv
+        uses: actions/cache@v6
+        with:
+          path: .venv
+          key: venv-mutation-${{ hashFiles('**/poetry.lock') }}
+
+      - name: Install dependencies
+        run: poetry install
+
+      - name: Run mutmut
+        run: poetry run mutmut run --max-children 4
+
+      - name: Report score
+        if: always()
+        run: poetry run python bin/mutation-score --summary
+
+      - name: List survivors
+        if: always()
+        run: poetry run mutmut results
