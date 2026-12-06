@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Tests
 
+- Property-based tests (Hypothesis) for Greeks (finite, delta bounds,
+  gamma/vega ≥ 0, delta monotone in strike, put-call parity), market hours
+  (total, weekends closed, countdown lands on a real transition, with
+  DST-weekend sampling) and mid price. They found both bugs listed under Fixed, now
+  pinned as explicit examples (#95).
 - Settings screen tests:
   - validation that rejects zero, negative and non-numeric values;
   - Tradier API key masking;
@@ -48,6 +53,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The market-state countdown is no longer off by an hour across
+  daylight-saving changes. A countdown from a DST weekend (or the Friday
+  night before) to Monday's 4 AM pre-market used to hit zero an hour late in
+  spring and an hour early in fall. It's now measured in elapsed time (#95).
+- Client-side Greeks no longer produce absurd values at very low implied
+  volatility. When volatility is tiny relative to rates, the binomial tree's
+  probability left (0, 1), producing call deltas around 10^28 and put deltas
+  of -0.5 at zero price. Such trees are now rejected and the calculation
+  falls back to Black-Scholes. This matters because Yahoo reports IVs as low
+  as 0.00001 for illiquid strikes (#95).
 - Quitting while a ticker or chain was still loading, or while the refresh
   countdown was ticking, could raise `NoMatches: No nodes match 'StatusBar'`
   during shutdown. Status-bar updates now no-op once the bar is gone, and

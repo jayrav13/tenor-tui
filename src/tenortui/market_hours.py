@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import UTC, date, datetime, time, timedelta
 from enum import Enum
 from zoneinfo import ZoneInfo
 
@@ -58,31 +58,41 @@ def get_market_state(dt: datetime | None = None) -> MarketState:
         return MarketState.CLOSED
 
 
-def time_to_next_state(dt: datetime | None = None) -> int:
-    """Return minutes until the next market state transition."""
-    if dt is None:
-        dt = datetime.now(ET)
-    else:
-        dt = _to_et(dt)
+def _at(day: date, minutes: int) -> datetime:
+    """Wall-clock *minutes* after midnight on *day*, in ET."""
+    return datetime.combine(day, time(minutes // 60, minutes % 60), tzinfo=ET)
 
-    mins = dt.hour * 60 + dt.minute
-    state = get_market_state(dt)
+
+def _next_transition(et: datetime) -> datetime:
+    """The ET instant at which the market state next changes."""
+    mins = et.hour * 60 + et.minute
+    state = get_market_state(et)
+    today = et.date()
 
     if state == MarketState.PRE_MARKET:
-        return REGULAR_OPEN - mins
-    elif state == MarketState.REGULAR:
-        return REGULAR_CLOSE - mins
-    elif state == MarketState.AFTER_HOURS:
-        return AFTER_HOURS_CLOSE - mins
-    else:
-        # Closed — return minutes to next pre-market (4 AM)
-        if dt.weekday() >= 5:  # Weekend
-            days_until_monday = 7 - dt.weekday()
-            return (days_until_monday * 24 * 60) - mins + PRE_MARKET_OPEN
-        elif mins >= AFTER_HOURS_CLOSE:
-            # After 8 PM, next weekday pre-market (Friday skips to Monday)
-            extra_days = 2 if dt.weekday() == 4 else 0
-            return (24 * 60 - mins) + extra_days * 24 * 60 + PRE_MARKET_OPEN
-        else:
-            # Before 4 AM
-            return PRE_MARKET_OPEN - mins
+        return _at(today, REGULAR_OPEN)
+    if state == MarketState.REGULAR:
+        return _at(today, REGULAR_CLOSE)
+    if state == MarketState.AFTER_HOURS:
+        return _at(today, AFTER_HOURS_CLOSE)
+    # Closed: next weekday's pre-market (4 AM).
+    if et.weekday() < 5 and mins < PRE_MARKET_OPEN:
+        return _at(today, PRE_MARKET_OPEN)
+    day = today + timedelta(days=1)
+    while day.weekday() >= 5:
+        day += timedelta(days=1)
+    return _at(day, PRE_MARKET_OPEN)
+
+
+def time_to_next_state(dt: datetime | None = None) -> int:
+    """Return minutes until the next market state transition.
+
+    Measured in elapsed time, so a countdown across a DST change (e.g. a
+    weekend to Monday's pre-market) is exact rather than off by an hour.
+    """
+    if dt is None:
+        dt = datetime.now(ET)
+    et = _to_et(dt).replace(second=0, microsecond=0)
+    # Subtract in UTC: aware datetimes sharing a tzinfo subtract wall-clock.
+    elapsed = _next_transition(et).astimezone(UTC) - et.astimezone(UTC)
+    return int(elapsed.total_seconds() // 60)
