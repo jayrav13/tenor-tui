@@ -51,7 +51,12 @@ async def test_yahoo_percent_yield_converted_to_decimal_for_greeks(
     sample_quote, fake_provider, monkeypatch
 ):
     """Real fetch_fundamentals with Yahoo's percent 0.42 gives q=0.0042."""
+    from tenortui.providers import yahoo
+
     _patch_app_seams(monkeypatch)
+    # conftest stubs fetch_fundamentals by default; this test wants the real one
+    # (with yfinance itself mocked below).
+    monkeypatch.setattr("tenortui.app.fetch_fundamentals", yahoo.fetch_fundamentals)
     ticker = MagicMock()
     ticker.info = {"dividendYield": 0.42}
     monkeypatch.setattr("tenortui.providers.yahoo.yf.Ticker", lambda symbol: ticker)

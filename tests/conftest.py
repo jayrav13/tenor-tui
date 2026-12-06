@@ -4,6 +4,56 @@ from tenortui.models import OptionContract, OptionsChain, Quote
 from tenortui.watchlists import Watchlist, WatchlistData, WatchlistItem
 
 
+class RealNetworkCallError(AssertionError):
+    """A test tried to reach the network. Stub the call instead (#100)."""
+
+
+@pytest.fixture
+def network_attempts():
+    """HTTP requests the current test tried to make (see ``_hermetic``)."""
+    return []
+
+
+@pytest.fixture(autouse=True)
+def _hermetic(monkeypatch, network_attempts):
+    """Keep every test offline and free of cross-test state (#100).
+
+    - Any HTTP request through ``requests`` or ``curl_cffi`` (which yfinance
+      uses, and which bypasses Python-level socket blocks) fails the test.
+    - The app's Yahoo helpers default to harmless stubs; a test that exercises
+      them sets its own with ``monkeypatch.setattr``, which overrides these.
+    - The risk-free-rate module cache is cleared so one test's live rate can't
+      leak into another.
+
+    Attempts are also recorded and checked after the test, because app code
+    often catches broad exceptions (``except Exception``) and would otherwise
+    swallow the guard's error and let the test pass.
+    """
+    import curl_cffi.requests
+    import requests
+
+    import tenortui.risk_free_rate as rfr
+
+    def _no_network(self, method, url, *args, **kwargs):
+        method = str(method).upper()
+        network_attempts.append(f"{method} {url}")
+        raise RealNetworkCallError(
+            f"Test made a real HTTP request: {method} {url}. Stub it instead."
+        )
+
+    monkeypatch.setattr(requests.Session, "request", _no_network)
+    monkeypatch.setattr(curl_cffi.requests.Session, "request", _no_network)
+    monkeypatch.setattr("tenortui.app.fetch_fundamentals", lambda quote: quote)
+    monkeypatch.setattr("tenortui.app.batch_quotes", lambda symbols: [])
+    monkeypatch.setattr(rfr, "_cached_rate", None)
+    monkeypatch.setattr(rfr, "_cached_is_live", False)
+    yield
+    assert not network_attempts, (
+        f"Test attempted real HTTP requests (possibly swallowed by app code): "
+        f"{network_attempts}. Stub them instead."
+    )
+
+
 @pytest.fixture
 def sample_quote():
     return Quote(
