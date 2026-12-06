@@ -6,6 +6,7 @@ from textual import work
 from textual.app import App, ComposeResult
 from textual.binding import Binding
 from textual.containers import Vertical
+from textual.css.query import NoMatches
 
 from tenortui import __version__
 from tenortui.config import (
@@ -40,6 +41,28 @@ from tenortui.widgets.status_bar import StatusBar
 from tenortui.widgets.ticker_bar import TickerBar
 from tenortui.widgets.watchlist_panel import WatchlistPanel
 from tenortui.widgets.watchlist_picker import WatchlistManager, WatchlistPicker
+
+
+class _DetachedStatusBar:
+    """Stands in for ``StatusBar`` after it is unmounted: every update is a no-op.
+
+    Mirrors ``StatusBar``'s update methods explicitly (rather than swallowing any
+    attribute) so a misspelled call still fails loudly.
+    """
+
+    def update_market_state(self) -> None:
+        pass
+
+    def update_refresh_status(
+        self, seconds_until: int | None = None, paused: bool = False
+    ) -> None:
+        pass
+
+    def update_rate_display(self, rate: float, is_live: bool) -> None:
+        pass
+
+    def update_refresh_time(self) -> None:
+        pass
 
 
 class TenorTUI(App):
@@ -99,6 +122,18 @@ class TenorTUI(App):
             refresh=self._refresh_config,
         )
 
+    def _status_bar(self) -> StatusBar | _DetachedStatusBar:
+        """The status bar, or a no-op stand-in once it has been removed.
+
+        Timers and load workers can fire during shutdown, after Textual has
+        removed the screen's widgets; a bare ``query_one`` then raises
+        ``NoMatches`` (#94).
+        """
+        try:
+            return self.query_one(StatusBar)
+        except NoMatches:
+            return _DetachedStatusBar()
+
     def _save_watchlists(self) -> None:
         if not self._offline:
             save_watchlists(self._watchlist_data)
@@ -127,7 +162,7 @@ class TenorTUI(App):
         else:
             watchlist_panel.display = False
         self._update_market_display()
-        self.query_one(StatusBar).update_rate_display(
+        self._status_bar().update_rate_display(
             self._risk_free_rate, self._risk_free_rate_is_live
         )
         self.set_interval(60, self._update_market_display)
@@ -208,7 +243,7 @@ class TenorTUI(App):
                 )
                 self._risk_free_rate = rate
                 self._risk_free_rate_is_live = is_live
-                self.query_one(StatusBar).update_rate_display(rate, is_live)
+                self._status_bar().update_rate_display(rate, is_live)
             if self._current_symbol and self._current_expiration:
                 self._load_chain(self._current_symbol, self._current_expiration)
         if self._auto_refresh_enabled and self._current_symbol:
@@ -221,7 +256,7 @@ class TenorTUI(App):
             self._start_auto_refresh()
         else:
             self._stop_auto_refresh()
-            self.query_one(StatusBar).update_refresh_status(paused=True)
+            self._status_bar().update_refresh_status(paused=True)
 
     def _get_refresh_interval(self) -> int:
         """Get refresh interval based on market state."""
@@ -240,7 +275,7 @@ class TenorTUI(App):
         self._auto_refresh_countdown = interval
         self._refresh_timer = self.set_timer(interval, self._on_auto_refresh)
         self._countdown_timer = self.set_interval(1, self._on_countdown_tick)
-        self.query_one(StatusBar).update_refresh_status(seconds_until=interval)
+        self._status_bar().update_refresh_status(seconds_until=interval)
 
     def _stop_auto_refresh(self) -> None:
         """Stop the auto-refresh timer."""
@@ -255,7 +290,7 @@ class TenorTUI(App):
         """Update the countdown display every second."""
         if self._auto_refresh_countdown > 0:
             self._auto_refresh_countdown -= 1
-        self.query_one(StatusBar).update_refresh_status(
+        self._status_bar().update_refresh_status(
             seconds_until=self._auto_refresh_countdown
         )
 
@@ -273,7 +308,7 @@ class TenorTUI(App):
 
     def _update_market_display(self) -> None:
         """Update the market state in the status bar."""
-        self.query_one(StatusBar).update_market_state()
+        self._status_bar().update_market_state()
 
     def _focus_first_table(self) -> None:
         """Focus the first (calls) DataTable so j/k navigation works immediately."""
@@ -653,7 +688,7 @@ class TenorTUI(App):
 
         chain_table.loading = False
         self._loading_ticker = False
-        self.query_one(StatusBar).update_refresh_time()
+        self._status_bar().update_refresh_time()
         # The user may have switched back to the watchlist mid-load (b).
         if chain_table.display:
             self._focus_first_table()
@@ -693,7 +728,7 @@ class TenorTUI(App):
             await chain_table.show_message(str(e))
 
         chain_table.loading = False
-        self.query_one(StatusBar).update_refresh_time()
+        self._status_bar().update_refresh_time()
 
 
 def _parse_args() -> argparse.Namespace:

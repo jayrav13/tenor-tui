@@ -13,8 +13,8 @@ import argparse
 import asyncio
 import re
 import sys
+from collections.abc import Awaitable, Callable
 from pathlib import Path
-from typing import Awaitable, Callable
 
 # Textual injects a per-run hash into SVG CSS class names (e.g.
 # terminal-3656542423-matrix). The status bar also shows wall-clock "Last:
@@ -36,7 +36,6 @@ sys.path.insert(0, str(REPO_ROOT / "src"))
 from tenortui.app import TenorTUI  # noqa: E402
 from tenortui.providers.fixture import FixtureProvider  # noqa: E402
 
-
 OUTPUT_DIR = REPO_ROOT / "docs" / "site" / "docs" / "assets" / "snapshots"
 
 
@@ -50,7 +49,11 @@ async def _load_aapl(pilot) -> None:
     await pilot.press("a", "a", "p", "l")
     await pilot.pause(delay=0.2)
     await pilot.press("enter")
-    await pilot.pause(delay=2.0)
+    # Wait for the ticker and chain workers to actually finish rather than
+    # sleeping a fixed 2 s, which raced slow CI runners (#94).
+    await pilot.pause()
+    await pilot.app.workers.wait_for_complete()
+    await pilot.pause()
 
 
 async def hero(pilot) -> str:

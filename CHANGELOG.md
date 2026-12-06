@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Quitting while a ticker or chain was still loading, or while the refresh
+  countdown was ticking, could raise `NoMatches: No nodes match 'StatusBar'`
+  during shutdown. Status-bar updates now no-op once the bar is gone, and
+  `bin/snapshot` waits for loads to finish instead of sleeping a fixed 2 s
+  (#94).
+
 ## [1.1.0] - 2026-12-05
 
 ### Documentation
