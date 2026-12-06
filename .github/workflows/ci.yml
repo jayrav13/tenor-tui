@@ -45,6 +45,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0  # diff-cover compares against the base branch
 
       - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@v7
@@ -65,8 +67,20 @@ jobs:
       - name: Install dependencies
         run: poetry install
 
+      # fail_under = 100 (branch coverage) is enforced by pytest-cov here (#87).
       - name: Run tests with coverage
-        run: poetry run python -m pytest -v --cov
+        run: poetry run python -m pytest -v --cov --cov-report=term --cov-report=xml
+
+      # Every line a PR changes must be covered (#87). Same diff on every
+      # Python version, so check it once.
+      - name: Diff coverage
+        if: github.event_name == 'pull_request' && matrix.python-version == '3.13'
+        run: |
+          poetry run diff-cover coverage.xml \
+            --compare-branch=origin/${{ github.base_ref }} \
+            --fail-under=100 \
+            --markdown-report=diff-cover.md
+          cat diff-cover.md >> "$GITHUB_STEP_SUMMARY"
 
   docs-build:
     runs-on: ubuntu-latest

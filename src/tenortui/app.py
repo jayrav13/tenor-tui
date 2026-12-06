@@ -314,12 +314,13 @@ class TenorTUI(App):
         """Focus the first (calls) DataTable so j/k navigation works immediately."""
         from textual.widgets import DataTable
 
+        # The chain can be gone if this runs during teardown (#94).
         try:
             tables = self.query_one(ChainTable).query(DataTable)
-            if tables:
-                tables.first().focus()
-        except Exception:
-            pass
+        except NoMatches:
+            return
+        if tables:
+            tables.first().focus()
 
     def _input_has_focus(self) -> bool:
         """Check if any text input widget has focus."""
@@ -444,12 +445,9 @@ class TenorTUI(App):
 
         # Determine if this is a call or put table by checking parent labels
         chain_table = self.query_one(ChainTable)
-        tables = chain_table.query(DataTable)
-        table_list = list(tables)
-        if len(table_list) >= 2:
-            option_type = "call" if table is table_list[0] else "put"
-        else:
-            option_type = "call"
+        # The focused table is one of the chain's two: calls first, then puts.
+        calls_table = chain_table.query(DataTable).first()
+        option_type = "call" if table is calls_table else "put"
 
         if self._current_symbol and self._current_expiration:
             return WatchlistItem(
@@ -528,29 +526,26 @@ class TenorTUI(App):
             self.action_open_settings()
         elif cmd in ("watchlist", "wl"):
             self.action_show_watchlist()
+        # cmd is stripped, so "filter " / "search " always carry an argument.
         elif cmd.startswith("filter ") or cmd.startswith("f "):
-            parts = cmd.split(None, 1)
-            if len(parts) == 2:
-                from tenortui.chain_filters import parse_filter_command
+            from tenortui.chain_filters import parse_filter_command
 
-                filter_cmd = parts[1].strip()
-                chain_table = self.query_one(ChainTable)
-                if filter_cmd.lower() == "clear":
-                    chain_table.clear_filters()
-                else:
-                    result = parse_filter_command(filter_cmd)
-                    if result is None:
-                        self.notify(f"Unknown filter: {filter_cmd}", severity="warning")
-                        return
-                    chain_table.set_filters(result)
-                if self._current_symbol and self._current_expiration:
-                    self._load_chain(self._current_symbol, self._current_expiration)
+            filter_cmd = cmd.split(None, 1)[1]
+            chain_table = self.query_one(ChainTable)
+            if filter_cmd == "clear":
+                chain_table.clear_filters()
+            else:
+                result = parse_filter_command(filter_cmd)
+                if result is None:
+                    self.notify(f"Unknown filter: {filter_cmd}", severity="warning")
+                    return
+                chain_table.set_filters(result)
+            if self._current_symbol and self._current_expiration:
+                self._load_chain(self._current_symbol, self._current_expiration)
         elif cmd.startswith("search ") or cmd.startswith("s "):
-            parts = cmd.split(None, 1)
-            if len(parts) == 2:
-                symbol = parts[1].strip().upper()
-                self._current_symbol = symbol
-                self._load_ticker(symbol)
+            symbol = cmd.split(None, 1)[1].upper()
+            self._current_symbol = symbol
+            self._load_ticker(symbol)
 
     @work(exclusive=True, group="watchlist-quotes")
     async def _fetch_watchlist_quotes(self, focus: bool = False) -> None:
@@ -598,9 +593,10 @@ class TenorTUI(App):
             return
         from textual.widgets import ListView
 
+        # The panel's list can be gone if this runs during teardown (#94).
         try:
             panel.query_one(ListView).focus()
-        except Exception:
+        except NoMatches:
             pass
 
     @work(exclusive=True, group="ticker")

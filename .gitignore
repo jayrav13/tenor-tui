@@ -13,3 +13,4 @@ docs/site/site/
 
 # mutmut working tree (#96)
 mutants/
+coverage.xml

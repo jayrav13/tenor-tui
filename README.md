@@ -60,6 +60,10 @@ surfaces called out in `CLAUDE.md`'s Documentation Sync table.
 Every PR must add a `CHANGELOG.md` entry under `[Unreleased]` (CI enforces
 this). Version bumps trigger an automatic PyPI release on merge.
 
+Tests must keep line and branch coverage at 100%, and every line your PR
+changes must be covered. CI checks both, and `CLAUDE.md` describes the
+policy.
+
 ## License
 
 [MIT](LICENSE).
