@@ -10,3 +10,6 @@ build/
 
 # MkDocs build output
 docs/site/site/
+
+# mutmut working tree (#96)
+mutants/

@@ -9,6 +9,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Tests
 
+- Mutation testing with `mutmut` on the pure-logic modules. It runs with
+  `make mutation`, and `bin/mutation-score` prints a per-module table. A
+  `Mutation testing` workflow runs weekly and on demand; it never blocks a
+  merge and reports the score to the job summary. The baseline and remaining
+  survivors are in `docs/testing/mutation-baseline.md`.
+- New assertions kill the cheap survivors in the Greeks and market hours:
+  - every European Greek checked against finite differences of its price;
+  - American Greeks pinned to exact repricings of the tree;
+  - put-side intrinsic fallbacks;
+  - chain-level Greek inputs;
+  - market hours independent of the machine's time zone;
+  - seconds truncation in the countdown.
+
+  A test that imported `conftest` directly now matches the guard's error by
+  name, so it also passes under mutmut's runner (#96).
+
 - Property-based tests (Hypothesis) for Greeks (finite, delta bounds,
   gamma/vega ≥ 0, delta monotone in strike, put-call parity), market hours
   (total, weekends closed, countdown lands on a real transition, with

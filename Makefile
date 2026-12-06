@@ -1,4 +1,4 @@
-.PHONY: snapshots demos docs docs-strict docs-serve help
+.PHONY: snapshots demos docs docs-strict docs-serve mutation help
 
 help:  ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "%-15s %s\n", $$1, $$2}'
@@ -20,3 +20,7 @@ docs-strict:  ## Build the MkDocs site with --strict (fails on broken links)
 
 docs-serve:  ## Serve the MkDocs site at http://127.0.0.1:8000
 	cd docs/site && poetry run mkdocs serve
+
+mutation:  ## Run mutation testing (mutmut) and print the score per module
+	poetry run mutmut run
+	poetry run python bin/mutation-score

@@ -45,6 +45,7 @@ pandas = "*"
 ruff = ">=0.4"
 pre-commit = ">=3.0"
 hypothesis = "^6.170.29"
+mutmut = "^3.10.0"
 
 [tool.poetry.group.docs]
 optional = true
@@ -62,6 +63,10 @@ build-backend = "poetry.core.masonry.api"
 [tool.pytest.ini_options]
 pythonpath = ["src"]
 asyncio_default_fixture_loop_scope = "function"
+# Only collect tests/: `make mutation` leaves a copy of the suite in mutants/,
+# which would otherwise be collected too (import file mismatch) (#96).
+testpaths = ["tests"]
+norecursedirs = ["mutants", ".*", "*.egg", "build", "dist", "node_modules"]
 
 [tool.coverage.run]
 source = ["tenortui"]
@@ -83,3 +88,20 @@ exclude_also = [
 # enforces (0.17 widened the defaults). The pyflakes/pycodestyle core that ruff
 # used to default to, plus import sorting and pyupgrade, both auto-fixable.
 select = ["E4", "E7", "E9", "F", "I", "UP"]
+
+[tool.mutmut]
+# Mutation testing (#96). Copy the whole package so imports work, but only
+# mutate the pure-logic modules; UI widgets are covered by other means.
+source_paths = ["src/tenortui"]
+only_mutate = [
+    "src/tenortui/greeks.py",
+    "src/tenortui/market_hours.py",
+    "src/tenortui/models.py",
+    "src/tenortui/watchlists.py",
+    "src/tenortui/config.py",
+    "src/tenortui/chain_filters.py",
+    "src/tenortui/history.py",
+    "src/tenortui/risk_free_rate.py",
+    "src/tenortui/providers/*",
+]
+also_copy = ["tests", "bin"]

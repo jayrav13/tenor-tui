@@ -44,6 +44,7 @@ poetry run ruff check src/ tests/     # lint
 poetry run ruff format src/ tests/    # format
 make docs-serve                       # preview docs locally
 make snapshots && make demos          # regenerate UI screenshots/GIFs
+make mutation                         # mutation testing; bin/mutation-score prints the score
 ```
 
 The full developer guide and contribution flow live in
