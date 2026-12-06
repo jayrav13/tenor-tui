@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Tests
 
+- `StatusBar` takes an injectable `clock` (default: current US/Eastern time),
+  so pre-market, open, after-hours, closed and weekend states, countdown
+  formatting and CSS classes are tested deterministically. `status_bar.py`
+  and `market_hours.py` are at 100% branch coverage (#84).
+
 - `main()` (the `tenortui` entry point) is now fully covered:
   `--config-help`, config errors, how each provider is built, and which
   settings reach the app. Pytest's asyncio fixture loop scope is set

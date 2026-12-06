@@ -1,3 +1,4 @@
+from collections.abc import Callable
 from datetime import datetime
 
 from textual.app import ComposeResult
@@ -5,7 +6,16 @@ from textual.containers import Horizontal
 from textual.widget import Widget
 from textual.widgets import Static
 
-from tenortui.market_hours import MarketState, get_market_state, time_to_next_state
+from tenortui.market_hours import (
+    ET,
+    MarketState,
+    get_market_state,
+    time_to_next_state,
+)
+
+
+def _now_eastern() -> datetime:
+    return datetime.now(ET)
 
 
 class StatusBar(Widget):
@@ -65,9 +75,16 @@ class StatusBar(Widget):
     }
     """
 
-    def __init__(self, provider_name: str = ""):
+    def __init__(
+        self,
+        provider_name: str = "",
+        clock: Callable[[], datetime] = _now_eastern,
+    ):
         super().__init__()
         self._provider_name = provider_name
+        # Injectable so tests can pin every market state (#84). Must return an
+        # aware datetime; the default is the current time in US/Eastern.
+        self._clock = clock
         self._last_refresh: str = ""
         self._auto_refresh_paused: bool = False
 
@@ -82,8 +99,9 @@ class StatusBar(Widget):
 
     def update_market_state(self) -> None:
         """Update the market state display."""
-        state = get_market_state()
-        mins = time_to_next_state()
+        now = self._clock()
+        state = get_market_state(now)
+        mins = time_to_next_state(now)
 
         if mins >= 60:
             hours = mins // 60
@@ -151,7 +169,8 @@ class StatusBar(Widget):
             pass
 
     def update_refresh_time(self) -> None:
-        now = datetime.now().strftime("%H:%M:%S")
+        # Shown in the user's local zone, as before the clock was injectable.
+        now = self._clock().astimezone().strftime("%H:%M:%S")
         self._last_refresh = f"Last: {now}"
         try:
             self.query_one("#status-time", Static).update(self._last_refresh)
