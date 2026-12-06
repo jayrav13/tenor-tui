@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Tests
 
+- The test suite is now hermetic. 18 tests had been making 42 real HTTP
+  requests to Yahoo on every run (through `fetch_fundamentals`), so results
+  depended on Yahoo being up. A guard in `conftest.py` now fails any test that
+  makes an HTTP request, even one swallowed by app code. Yahoo helpers default
+  to stubs, and module caches are reset between tests (#100).
+
 - `StatusBar` takes an injectable `clock` (default: current US/Eastern time),
   so pre-market, open, after-hours, closed and weekend states, countdown
   formatting and CSS classes are tested deterministically. `status_bar.py`

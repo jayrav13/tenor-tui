@@ -178,6 +178,8 @@ Textual CSS lives in `src/tenortui/styles/app.tcss`. Widgets also define `DEFAUL
 
 Tests use `FakeProvider` from `conftest.py` to avoid real API calls. `pytest-asyncio` is used for async test support.
 
+**The suite is hermetic (#100).** An autouse fixture in `conftest.py` fails any test that makes an HTTP request through `requests` or `curl_cffi`. That covers yfinance, which a socket-level block would miss. It records each attempt and checks after the test, so a request swallowed by app code's `except Exception` still fails. It also stubs `tenortui.app.fetch_fundamentals` (returns the quote unchanged) and `tenortui.app.batch_quotes` (returns `[]`), and clears the risk-free-rate cache. A test that needs the real helper sets it explicitly with `monkeypatch.setattr`, mocking the layer below it (e.g. `yf.Ticker`).
+
 **Every commit must include tests that cover the changes being made.** New features require tests for the new functionality. Bug fixes require a test that reproduces the bug. Refactors must not reduce coverage. CI enforces this — PRs without adequate test coverage should not be merged.
 
 ## Planning
