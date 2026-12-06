@@ -188,6 +188,12 @@ Tests use `FakeProvider` from `conftest.py` to avoid real API calls. `pytest-asy
 
 **Every commit must include tests that cover the changes being made.** New features require tests for the new functionality. Bug fixes require a test that reproduces the bug. Refactors must not reduce coverage. CI enforces this — PRs without adequate test coverage should not be merged.
 
+**Coverage policy (#87).** CI enforces both of these:
+- **100% line and branch coverage** of `src/tenortui` (`fail_under = 100` in `pyproject.toml`, on every Python version).
+- **100% diff coverage:** every line a PR adds or changes must be covered (`diff-cover` against the base branch, Python 3.13 job, report in the job summary). Check locally with `poetry run python -m pytest --cov --cov-report=xml && poetry run diff-cover coverage.xml --compare-branch=origin/main --fail-under=100`.
+
+Reach 100% with tests that assert behaviour, not by excluding code. If a branch can't run, simplify it away. `# pragma: no cover` is for code that genuinely can't run under test (e.g. the uninstalled-package fallback in `__init__.py`), always with a comment saying why. Coverage shows a line ran, not that it's right; see the mutation testing note above.
+
 ## Planning
 
 All design docs and implementation plans must be persisted to this repo (under `docs/`) and committed to the feature branch before creating a PR. Plans go in `docs/plans/<YYYY-MM-DD>-<slug>.md`; agent-driven work names them `docs/plans/<YYYY-MM-DD>-<issue#>-<slug>.md`. A plan written only in the PR body does not satisfy this rule: the software engineer agent always commits a plan file (writing a short one when the dispatch gives none), and the code reviewer flags a PR without one.

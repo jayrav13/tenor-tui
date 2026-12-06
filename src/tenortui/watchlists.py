@@ -42,11 +42,9 @@ def _parse_item(item: object) -> WatchlistItem | None:
         return None
     if "type" not in item or "symbol" not in item:
         return None
+    # Only known fields, and the two required ones are present: this can't fail.
     filtered = {k: v for k, v in item.items() if k in _KNOWN_ITEM_FIELDS}
-    try:
-        return WatchlistItem(**filtered)
-    except TypeError:
-        return None
+    return WatchlistItem(**filtered)
 
 
 def load_watchlists(path: Path = DEFAULT_WATCHLISTS_PATH) -> WatchlistData:

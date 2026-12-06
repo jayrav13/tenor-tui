@@ -170,8 +170,8 @@ class WatchlistPanel(Widget):
                     list_view.append(ListItem(Label(text, classes=cls)))
 
         loading.display = False
-        if self._flat_items:
-            list_view.index = 0
+        # wl.items is non-empty here, so there is always a first row.
+        list_view.index = 0
 
     def _build_display_groups(
         self, items: list[WatchlistItem], sort_key: str | None = None

@@ -9,6 +9,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Tests
 
+- **100% line and branch coverage, enforced.** `fail_under` is raised from 90
+  to 100. A `diff-cover` gate in CI fails any PR whose changed lines aren't
+  fully covered. The last gaps were closed with tests:
+  - provider converters and a failed fundamentals lookup;
+  - invalid YAML and config-help conditions;
+  - an empty command palette submit;
+  - chain table high-OI and missing-delta cells;
+  - watchlist panel and picker guards;
+  - focus helpers during teardown.
+
+  Unreachable branches were simplified away rather than excluded. Two broad
+  `except Exception` focus guards in the app now catch only `NoMatches`. The
+  policy is documented in `CLAUDE.md` (#87).
+
 - Mutation testing with `mutmut` on the pure-logic modules. It runs with
   `make mutation`, and `bin/mutation-score` prints a per-module table. A
   `Mutation testing` workflow runs weekly and on demand; it never blocks a
