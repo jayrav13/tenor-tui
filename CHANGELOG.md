@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Tests
 
+- Settings screen tests:
+  - validation that rejects zero, negative and non-numeric values;
+  - Tradier API key masking;
+  - an unknown provider cycling to a known one;
+  - key and action guards while editing or in command mode;
+  - unknown and empty `:` commands, `:w` then `:q`, and the provider-change notice;
+  - the Tradier config built by `:wq`.
+
+  `settings_screen.py` is at 100% branch coverage (was 86%) (#86).
+
 - Tests for `app.py`'s error, fallback and dispatch paths:
   - watchlist chain fetches that partly fail;
   - closing settings, auto-refresh, command-palette commands and vim keys on the watchlist;
